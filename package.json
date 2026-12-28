@@ -1,0 +1,56 @@
+{
+  "name": "ml-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build --force",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run .test.",
+    "test:e2e": "playwright test",
+    "serve": "node scripts/local.mjs",
+    "local": "npm run build && node scripts/local.mjs",
+    "chat": "tsx server/chat/index.ts",
+    "mock-model": "tsx server/mock-model/index.ts"
+  },
+  "dependencies": {
+    "fastify": "5.12.10",
+    "tsx": "4.23.16",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@fontsource/ibm-plex-sans-thai-looped": "6.0.0",
+    "@playwright/test": "1.66.1",
+    "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "astro": "7.5.3",
+    "hast-util-to-jsx-runtime": "2.3.7",
+    "katex": "0.19.4",
+    "mdast-util-directive": "3.2.1",
+    "mdast-util-math": "3.0.0",
+    "mdast-util-to-hast": "13.2.2",
+    "mdast-util-to-string": "4.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rehype-katex": "7.0.1",
+    "remark-directive": "4.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "remark-parse": "11.0.0",
+    "typescript": "6.0.3",
+    "unified": "11.0.5",
+    "vfile": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "lessonId": "dot-product",
+      "locale": "en",
+      "anchor": null,
+      "title": "Dot product",
+      "heading": "Dot product",
+      "aliases": [
+        "inner product"
+      ],
+      "url": "/en/lessons/dot-product/",
+      "text": "The dot product multiplies two vectors element by element and adds the results."
+    },
+    {
+      "lessonId": "dot-product",
+      "locale": "en",
+      "anchor": "definition",
+      "title": "Dot product",
+      "heading": "Definition",
+      "aliases": [
+        "inner product"
+      ],
+      "url": "/en/lessons/dot-product/#definition",
+      "text": "For vectors a and b the dot product is the sum of a_i b_i."
+    },
+    {
+      "lessonId": "dot-product",
+      "locale": "en",
+      "anchor": "example",
+      "title": "Dot product",
+      "heading": "Example",
+      "aliases": [
+        "inner product"
+      ],
+      "url": "/en/lessons/dot-product/#example",
+      "text": "With a = (1, 2) and b = (3, 4) the result is 11."
+    },
+    {
+      "lessonId": "dot-product",
+      "locale": "th",
+      "anchor": null,
+      "title": "ผลคูณจุด",
+      "heading": "ผลคูณจุด",
+      "aliases": [
+        "ดอทโปรดักต์"
+      ],
+      "url": "/th/lessons/dot-product-th/",
+      "text": "ผลคูณจุดคูณเวกเตอร์สองตัวทีละตำแหน่งแล้วรวมผลลัพธ์"
+    },
+    {
+      "lessonId": "dot-product",
+      "locale": "th",
+      "anchor": "definition",
+      "title": "ผลคูณจุด",
+      "heading": "นิยาม",
+      "aliases": [
+        "ดอทโปรดักต์"
+      ],
+      "url": "/th/lessons/dot-product-th/#definition",
+      "text": "สำหรับเวกเตอร์ a และ b ผลคูณจุดคือผลรวมของ a_i b_i"
+    },
+    {
+      "lessonId": "dot-product",
+      "locale": "th",
+      "anchor": "example",
+      "title": "ผลคูณจุด",
+      "heading": "ตัวอย่าง",
+      "aliases": [
+        "ดอทโปรดักต์"
+      ],
+      "url": "/th/lessons/dot-product-th/#example",
+      "text": "เมื่อ a = (1, 2) และ b = (3, 4) ผลลัพธ์คือ 11"
+    },
+    {
+      "lessonId": "attention",
+      "locale": "en",
+      "anchor": null,
+      "title": "Attention",
+      "heading": "Attention",
+      "aliases": [
+        "ATTN",
+        "attention mechanism"
+      ],
+      "url": "/en/lessons/attention/",
+      "text": "Attention lets a model weigh parts of the input by relevance."
+    },
+    {
+      "lessonId": "attention",
+      "locale": "en",
+      "anchor": "overview",
+      "title": "Attention",
+      "heading": "Overview",
+      "aliases": [
+        "ATTN",
+        "attention mechanism"
+      ],
+      "url": "/en/lessons/attention/#overview",
+      "text": "A query is compared with keys to produce scores, and softmax turns scores into weights."
+    },
+    {
+      "lessonId": "attention",
+      "locale": "en",
+      "anchor": "weighted-sum",
+      "title": "Attention",
+      "heading": "Weighted sum",
+      "aliases": [
+        "ATTN",
+        "attention mechanism"
+      ],
+      "url": "/en/lessons/attention/#weighted-sum",
+      "text": "The output is the weighted sum of the value vectors."
+    },
+    {
+      "lessonId": "attention",
+      "locale": "en",
+      "anchor": "limits",
+      "title": "Attention",
+      "heading": "Limits",
+      "aliases": [
+        "ATTN",
+        "attention mechanism"
+      ],
+      "url": "/en/lessons/attention/#limits",
+      "text": "The cost grows quadratically with sequence length."
+    },
+    {
+      "lessonId": "attention",
+      "locale": "th",
+      "anchor": null,
+      "title": "กลไกความสนใจ",
+      "heading": "กลไกความสนใจ",
+      "aliases": [
+        "ATTN",
+        "แอตเทนชัน"
+      ],
+      "url": "/th/lessons/attention/",
+      "text": "กลไกความสนใจให้โมเดลถ่วงน้ำหนักส่วนต่าง ๆ ของข้อมูลเข้าตามความเกี่ยวข้อง"
+    },
+    {
+      "lessonId": "attention",
+      "locale": "th",
+      "anchor": "overview",
+      "title": "กลไกความสนใจ",
+      "heading": "ภาพรวม",
+      "aliases": [
+        "ATTN",
+        "แอตเทนชัน"
+      ],
+      "url": "/th/lessons/attention/#overview",
+      "text": "นำ query ไปเทียบกับ key เพื่อได้คะแนน แล้วใช้ softmax แปลงคะแนนเป็นน้ำหนัก"
+    },
+    {
+      "lessonId": "attention",
+      "locale": "th",
+      "anchor": "weighted-sum",
+      "title": "กลไกความสนใจ",
+      "heading": "ผลรวมถ่วงน้ำหนัก",
+      "aliases": [
+        "ATTN",
+        "แอตเทนชัน"
+      ],
+      "url": "/th/lessons/attention/#weighted-sum",
+      "text": "ผลลัพธ์คือผลรวมถ่วงน้ำหนักของเวกเตอร์ value"
+    },
+    {
+      "lessonId": "attention",
+      "locale": "th",
+      "anchor": "limits",
+      "title": "กลไกความสนใจ",
+      "heading": "ข้อจำกัด",
+      "aliases": [
+        "ATTN",
+        "แอตเทนชัน"
+      ],
+      "url": "/th/lessons/attention/#limits",
+      "text": "ต้นทุนการคำนวณโตตามกำลังสองของความยาวลำดับ"
+    },
+    {
+      "lessonId": "transformer",
+      "locale": "en",
+      "anchor": null,
+      "title": "Transformer",
+      "heading": "Transformer",
+      "aliases": [],
+      "url": "/en/lessons/transformer/",
+      "text": "The transformer stacks self-attention and feed-forward layers."
+    },
+    {
+      "lessonId": "transformer",
+      "locale": "en",
+      "anchor": "overview",
+      "title": "Transformer",
+      "heading": "Overview",
+      "aliases": [],
+      "url": "/en/lessons/transformer/#overview",
+      "text": "Each block keeps residual connections and layer normalization."
+    },
+    {
+      "lessonId": "transformer",
+      "locale": "th",
+      "anchor": null,
+      "title": "ทรานส์ฟอร์เมอร์",
+      "heading": "ทรานส์ฟอร์เมอร์",
+      "aliases": [],
+      "url": "/th/lessons/transformer/",
+      "text": "ทรานส์ฟอร์เมอร์ซ้อนชั้น self-attention กับ feed-forward"
+    },
+    {
+      "lessonId": "transformer",
+      "locale": "th",
+      "anchor": "overview",
+      "title": "ทรานส์ฟอร์เมอร์",
+      "heading": "ภาพรวม",
+      "aliases": [],
+      "url": "/th/lessons/transformer/#overview",
+      "text": "แต่ละบล็อกมีทางลัด residual และการทำ layer normalization"
+    }
+  ]
+}

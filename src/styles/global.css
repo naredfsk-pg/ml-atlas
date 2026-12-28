@@ -1,0 +1,1253 @@
+/*
+ * Visual direction: a printed set of lecture notes. Warm paper, dark ink, hairline rules; one deep teal
+ * that only marks links, the current place, focus and the primary action.
+ */
+:root {
+  color-scheme: light;
+  --paper: #fdfcf9;
+  --surface: #ffffff;
+  --wash: #f2efe7;
+  --ink: #1d252c;
+  --ink-soft: #525c66;
+  --rule: #dbd6ca;
+  --control-border: #7b838b;
+  --accent: #0b5c66;
+  --warning: #8a3a10;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --space-7: 4rem;
+
+  --text-small: 0.875rem;
+  --text-ui: 1rem;
+  --text-read: 1.0625rem;
+  --text-h3: 1.25rem;
+  --text-h2: 1.5rem;
+  --text-h1: 1.75rem;
+
+  /* Height of the sticky header: its 44px controls, padding and rule. */
+  --header-offset: calc(44px + 2 * var(--space-2) + 1px);
+
+  --measure: 36rem;
+  --column: 46rem;
+
+  /* The compact contents toggle: its height, and how much of it is pinned above the text. */
+  --toc-bar: calc(44px + 2 * var(--space-1) + 1px);
+  --toc-pinned: 0px;
+  --radius: 4px;
+  --font-text: 'IBM Plex Sans Thai Looped', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-code: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, Menlo, monospace;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-read: 1.125rem;
+    --text-h3: 1.375rem;
+    --text-h2: 1.625rem;
+    --text-h1: 2.125rem;
+  }
+}
+
+/*
+ * Anchors and focused controls must not land behind the sticky header. This is a margin on the targets:
+ * `scroll-padding` on the page would make focusing the header's own controls scroll the reader away.
+ */
+main,
+main :is([id], a, button, input, summary, [tabindex]) {
+  /* The extra space keeps the whole focus ring in view. */
+  scroll-margin-top: calc(var(--header-offset) + var(--toc-pinned) + var(--space-2));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-ui);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Thai stacks vowels and tone marks above and below the line, so headings need more leading than Latin. */
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.4;
+  font-weight: 600;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+h1 {
+  font-size: var(--text-h1);
+  margin-top: 0;
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  margin-top: var(--space-5);
+  font-size: var(--text-h3);
+}
+
+h4 {
+  font-size: var(--text-read);
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-code);
+}
+
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fixed, so that focusing it does not scroll the reader to the top of the page. */
+.skip-link {
+  position: fixed;
+  left: var(--space-2);
+  top: -10rem;
+  z-index: 11;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* Controls */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--wash);
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.button--primary:hover {
+  background: #08464e;
+}
+
+html:not(.js) .nav-toggle,
+html:not(.js) .chat-open,
+html:not(.js) .toc-toggle,
+html:not(.js) .mark-read {
+  display: none;
+}
+
+input[type='search'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* Header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-left: auto;
+}
+
+.header-link[aria-current='page'] {
+  font-weight: 600;
+}
+
+.header-icon {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chat-open[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+
+.chat-open[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* On phones the header must stay on one row, so its buttons show icons only; the names stay readable. */
+@media (max-width: 39.99rem) {
+  .site-header {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .header-actions {
+    gap: var(--space-1);
+  }
+
+  .brand {
+    font-size: var(--text-ui);
+  }
+
+  .nav-toggle,
+  .chat-open {
+    width: 44px;
+    padding: 0;
+  }
+
+  .header-icon {
+    display: block;
+  }
+
+  .nav-toggle-label,
+  .header-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* An outline, so that the frame takes nothing from the links' 44px. */
+.lang-switch {
+  display: flex;
+  outline: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+
+.lang-switch a[aria-current='true'] {
+  background: var(--wash);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* The narrowest phones: less air, so that the header is still one row. */
+@media (max-width: 22.49rem) {
+  .site-header {
+    gap: 2px;
+    padding-inline: var(--space-1);
+  }
+
+  .header-actions {
+    gap: 2px;
+  }
+
+  .brand {
+    font-size: var(--text-small);
+  }
+
+  .lang-switch a {
+    padding-inline: var(--space-1);
+  }
+}
+
+.menu-icon {
+  width: 1rem;
+  height: 0.75rem;
+  border-block: 2px solid currentcolor;
+  background: linear-gradient(currentcolor, currentcolor) center / 100% 2px no-repeat;
+}
+
+/* Page shells */
+
+.page,
+.content-column {
+  width: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+.page {
+  padding: var(--space-6) var(--space-3) var(--space-7);
+}
+
+/* Fills the viewport so the column rules reach the bottom of short pages. */
+.shell {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+}
+
+.shell > * {
+  min-width: 0;
+}
+
+.shell > main {
+  padding: var(--space-5) var(--space-3) var(--space-7);
+}
+
+.lede {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-4);
+  color: var(--ink-soft);
+  font-size: var(--text-read);
+}
+
+/* Contents on the left, in-page contents on the right */
+
+.sidebar {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.sidebar ul,
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-track + .sidebar-track {
+  margin-top: var(--space-4);
+}
+
+.sidebar-track-link,
+.sidebar-lesson-link,
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid transparent;
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.sidebar-track-link {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-lesson-link,
+.toc a {
+  color: var(--ink-soft);
+}
+
+.sidebar-lesson-link span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar a:hover,
+.toc a:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.sidebar a[aria-current='page'],
+.toc a[aria-current='location'] {
+  border-left-color: var(--accent);
+  background: var(--wash);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-empty {
+  margin: 0;
+  padding: 0 var(--space-2) 0 calc(var(--space-2) + 3px);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.read-mark {
+  visibility: hidden;
+  flex: none;
+  width: 1.25rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+}
+
+[data-read] .read-mark {
+  visibility: visible;
+}
+
+.toc {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+}
+
+.toc-title {
+  display: none;
+  margin: 0 0 var(--space-2);
+  padding-left: calc(var(--space-2) + 3px);
+  font-weight: 600;
+}
+
+.toc nav {
+  margin-top: var(--space-2);
+}
+
+html:not(.js) .toc-title {
+  display: block;
+}
+
+.toc-sub a {
+  padding-left: var(--space-4);
+}
+
+.toc-current {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+[aria-expanded='true'] > .chevron {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+@media (max-width: 61.99rem) {
+  .js .sidebar:not([data-open]) {
+    display: none;
+  }
+}
+
+@media (max-width: 75.99rem) {
+  .js .toc .disclosure-panel:not([data-open]) {
+    display: none;
+  }
+}
+
+@media (min-width: 62rem) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .shell {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* The 1fr row keeps a tall sidebar from stretching the row that holds the in-page contents. */
+  .shell--toc {
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: var(--header-offset);
+    grid-column: 1;
+    grid-row: 1 / -1;
+    max-height: calc(100vh - var(--header-offset));
+    overflow-y: auto;
+    padding-block: var(--space-5);
+    border-bottom: 0;
+  }
+
+  .shell > main,
+  .shell > .toc {
+    grid-column: 2;
+  }
+
+  .shell > .toc {
+    width: 100%;
+    max-width: var(--column);
+    margin-inline: auto;
+  }
+
+  .shell > main {
+    padding-inline: var(--space-5);
+    border-left: 1px solid var(--rule);
+    align-self: stretch;
+  }
+}
+
+@media (min-width: 76rem) {
+  .shell--toc {
+    grid-template-columns: 16rem minmax(0, 1fr) 15rem;
+    grid-template-rows: auto;
+  }
+
+  .shell--toc > main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .shell--toc > .toc {
+    position: sticky;
+    top: var(--header-offset);
+    grid-column: 3;
+    grid-row: 1;
+    max-height: calc(100vh - var(--header-offset));
+    overflow-y: auto;
+    padding-block: var(--space-5);
+    border-bottom: 0;
+  }
+
+  .toc-toggle {
+    display: none;
+  }
+
+  .toc-title {
+    display: block;
+  }
+
+  .toc nav {
+    margin-top: 0;
+  }
+}
+
+/*
+ * Below the three-column layout the lesson's contents are a toggle pinned under the header. It shares
+ * the text's grid cell, so that it can stay put for the whole lesson, and the text starts below it.
+ */
+@media (max-width: 75.99rem) {
+  .js .shell--toc {
+    --toc-pinned: var(--toc-bar);
+    grid-template-rows: auto 1fr;
+  }
+
+  /* Both items name their column, or the grid would put them side by side. */
+  .js .shell--toc > .toc,
+  .js .shell--toc > main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .js .shell--toc > .toc {
+    position: sticky;
+    top: var(--header-offset);
+    z-index: 8;
+    align-self: start;
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .js .shell--toc > main {
+    padding-top: calc(var(--toc-bar) + var(--space-5));
+  }
+
+  .toc-toggle {
+    justify-content: flex-start;
+    width: 100%;
+    border-color: transparent;
+    white-space: nowrap;
+  }
+
+  .js .toc .disclosure-panel[data-open] {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--header-offset) - var(--toc-bar) - var(--space-3));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--control-border);
+    background: var(--paper);
+  }
+}
+
+@media (min-width: 62rem) and (max-width: 75.99rem) {
+  .js .shell--toc {
+    grid-template-rows: auto;
+  }
+
+  .js .shell--toc > .toc,
+  .js .shell--toc > main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* The header stays with the reader, so on narrow screens the contents drop down from it. */
+@media (max-width: 61.99rem) {
+  .js .sidebar[data-open] {
+    position: fixed;
+    inset: var(--header-offset) 0 auto;
+    z-index: 9;
+    max-height: calc(100dvh - var(--header-offset));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom-color: var(--control-border);
+    background: var(--paper);
+  }
+}
+
+/*
+ * A short viewport (landscape phone, large zoom) has height for the header, which holds the language
+ * switch, but not for a second pinned bar.
+ */
+@media (max-height: 30rem) {
+  .js .shell--toc {
+    --toc-pinned: 0px;
+  }
+
+  .js .shell--toc > .toc {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* Home and track lists */
+
+.search-form label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.search-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search-row .button {
+  flex: none;
+}
+
+/*
+ * The slot is as tall as its links before they exist, so showing them after load moves nothing. The inline
+ * script on the home page sets --resume (0 or 1) and --recent-rows. It sits nearer the reading route below,
+ * which it is a shortcut into, than the search form above.
+ */
+.continue-slot {
+  --resume-lines: 1;
+  --resume-height: calc(2 * var(--space-1) + 1.7 * (var(--text-small) + var(--resume-lines) * var(--text-ui)));
+  --recent-title-height: calc(var(--space-2) + 1.7 * var(--text-small));
+  min-height: calc(
+    var(--space-5) + var(--space-4) + var(--resume, 0) * var(--resume-height) +
+      min(var(--recent-rows, 0), 1) * var(--recent-title-height) + var(--recent-rows, 0) * 44px
+  );
+  padding-block: var(--space-5) var(--space-4);
+}
+
+/*
+ * tradeoff: on a phone the lesson and section can take two lines, so two are always held. A third line, or
+ * a recent link that wraps, still moves the route; avoiding that would mean rendering the links before paint.
+ */
+@media (max-width: 30rem) {
+  .continue-slot {
+    --resume-lines: 2;
+  }
+
+  .continue strong {
+    display: block;
+    min-height: 3.4em;
+  }
+}
+
+.recent-title {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A block, so that a row is exactly as tall as its link. */
+.recent a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+}
+
+.continue {
+  display: block;
+  padding: var(--space-1) var(--space-3);
+  border-left: 3px solid var(--accent);
+  text-decoration: none;
+}
+
+.continue span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.page h2 {
+  margin-top: 0;
+}
+
+/* The reading route: tracks are numbered because they are meant to be read in this order. */
+.route {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: route;
+}
+
+.route > li {
+  position: relative;
+  padding: 0 0 var(--space-5) 3rem;
+  counter-increment: route;
+}
+
+.route > li::before {
+  content: counter(route);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.route > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(1rem - 1px);
+  top: 2rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--rule);
+}
+
+/* A 44px link, centred on the 2rem number beside it. */
+.route h3 {
+  margin: calc((2rem - 44px) / 2) 0 0;
+}
+
+.route h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+
+.route-description {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--ink-soft);
+}
+
+.track-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.lesson-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-list li {
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--rule);
+}
+
+.lesson-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-read);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lesson-list a:hover span[data-lesson-title] {
+  text-decoration: underline;
+}
+
+.lesson-list p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Search */
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.search-count {
+  min-height: 1.5rem;
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results li {
+  border-top: 1px solid var(--rule);
+}
+
+.search-results a {
+  display: block;
+  padding: var(--space-3) var(--space-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.search-results a:hover {
+  background: var(--wash);
+}
+
+.result-title {
+  display: block;
+  color: var(--accent);
+  font-size: var(--text-read);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.result-summary,
+.result-match,
+.result-heading {
+  display: block;
+}
+
+.result-match,
+.result-heading {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.search-empty {
+  max-width: var(--measure);
+}
+
+/* Offered only while the assistant can actually answer. */
+.search-ask {
+  display: none;
+}
+
+html[data-chat='ready'] .search-ask {
+  display: inline-flex;
+}
+
+/* Lesson */
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* Padding widens the touch target; the negative margin keeps the text aligned with the title. */
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+}
+
+.breadcrumb a + span {
+  margin-left: var(--space-2);
+}
+
+.storage-warning {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  color: var(--warning);
+}
+
+.prose {
+  font-size: var(--text-read);
+  line-height: 1.8;
+}
+
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > blockquote,
+.prose > h3,
+.prose > h4 {
+  max-width: var(--measure);
+}
+
+.prose h2 {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  scroll-margin-top: calc(var(--header-offset) + var(--toc-pinned) + var(--space-3));
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--rule);
+  color: var(--ink-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius);
+  background: var(--wash);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+  line-height: 1.7;
+}
+
+.scroll-box {
+  max-width: 100%;
+  margin-block: var(--space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.scroll-box .katex-display {
+  margin: 0;
+  padding-block: var(--space-2);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui);
+  line-height: 1.6;
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Without this a subscript can wrap onto its own line in a narrow column. */
+.prose th .katex,
+.prose td .katex {
+  white-space: nowrap;
+}
+
+.prose th {
+  border-bottom: 2px solid var(--control-border);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.viz {
+  margin-block: var(--space-5);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.viz-label {
+  margin: 0;
+  font-weight: 600;
+}
+
+.viz-description {
+  max-width: var(--measure);
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-ui);
+}
+
+.viz img {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
+.mark-read {
+  margin-top: var(--space-6);
+}
+
+.next-lesson {
+  margin: var(--space-4) 0 0;
+}
+
+.next-lesson a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.next-lesson span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.track-end {
+  margin: var(--space-4) 0 0;
+}
+
+.track-end a,
+.track-elsewhere {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.check-box {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid currentcolor;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+.mark-read[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.mark-read[aria-pressed='true'] .check-box::before {
+  content: '✓';
+}
+
+.relations {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.relations h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-read);
+}
+
+.relations ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relations li + li {
+  margin-top: var(--space-2);
+}
+
+.relations a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.relations p {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* A prerequisite is needed before reading, so it sits above the text as a note. */
+article > .relations[data-testid='relations-prerequisite'] {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3);
+  border: 0;
+  border-left: 3px solid var(--accent);
+  background: var(--wash);
+}
+
+/* Not found */
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.not-found-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.other-language {
+  margin-top: var(--space-6);
+  color: var(--ink-soft);
+}

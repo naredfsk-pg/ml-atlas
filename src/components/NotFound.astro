@@ -1,0 +1,20 @@
+---
+import type { Locale } from '../contracts/core.ts';
+import { homePath, searchPath } from '../i18n/paths.ts';
+import { t } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="not-found" lang={locale} data-testid="not-found">
+  <h1>{t(locale, 'notFound.title')}</h1>
+  <p>{t(locale, 'notFound.body')}</p>
+  <p class="not-found-actions">
+    <a href={homePath(locale)}>{t(locale, 'notFound.home')}</a>
+    <a href={searchPath(locale)}>{t(locale, 'notFound.search')}</a>
+  </p>
+</div>

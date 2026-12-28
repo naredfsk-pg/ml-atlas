@@ -1,0 +1,15 @@
+---
+import NotFound from '../components/NotFound.astro';
+import { homePath } from '../i18n/paths.ts';
+import { t } from '../i18n/ui.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout locale="th" title={t('th', 'notFound.title')} switchTo={{ th: homePath('th'), en: homePath('en') }}>
+  <main id="content" class="page" tabindex="-1">
+    <NotFound locale="th" />
+    <p lang="en" class="other-language">
+      {t('en', 'notFound.title')}. <a href={homePath('en')}>{t('en', 'notFound.home')}</a>
+    </p>
+  </main>
+</BaseLayout>

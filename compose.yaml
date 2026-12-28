@@ -1,0 +1,11 @@
+# Read mode: docker compose up --build -d
+name: ml-atlas
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "${ML_ATLAS_BIND:-127.0.0.1}:${ML_ATLAS_PORT:-8080}:80"
+    restart: unless-stopped

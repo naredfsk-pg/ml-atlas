@@ -1,0 +1,49 @@
+---
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-sans-thai-looped/400.css';
+import '@fontsource/ibm-plex-sans-thai-looped/600.css';
+import latinFont from '@fontsource/ibm-plex-sans-thai-looped/files/ibm-plex-sans-thai-looped-latin-400-normal.woff2?url';
+import thaiFont from '@fontsource/ibm-plex-sans-thai-looped/files/ibm-plex-sans-thai-looped-thai-400-normal.woff2?url';
+import '../styles/global.css';
+import '../styles/chat.css';
+import Header from '../components/Header.astro';
+import type { Locale } from '../contracts/core.ts';
+import { t } from '../i18n/ui.ts';
+
+export interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  /** Where each language option leads. */
+  switchTo: Record<Locale, string>;
+  /** Which parts of the current URL the language switch keeps. */
+  carry?: 'none' | 'hash' | 'search-hash';
+  hasSidebar?: boolean;
+}
+
+const { locale, title, description, switchTo, carry = 'none', hasSidebar = false } = Astro.props;
+const fonts = locale === 'th' ? [thaiFont, latinFont] : [latinFont];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${t(locale, 'app.name')}` : t(locale, 'app.name')}</title>
+    <meta name="description" content={description ?? t(locale, 'app.description')} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{t(locale, 'nav.skip')}</a>
+    <Header locale={locale} switchTo={switchTo} carry={carry} hasSidebar={hasSidebar} />
+    <slot />
+    <script>
+      import '../client/chat-boot.ts';
+    </script>
+  </body>
+</html>

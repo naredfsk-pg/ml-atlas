@@ -1,0 +1,59 @@
+---
+import { TRACKS, type Locale, type Track } from '../contracts/core.ts';
+import { lessonPath, trackPath } from '../i18n/paths.ts';
+import { t, trackName } from '../i18n/ui.ts';
+import { getCatalog } from '../lessons/catalog.ts';
+import ReadMark from './ReadMark.astro';
+
+interface Props {
+  locale: Locale;
+  currentTrack?: Track | undefined;
+  currentLessonId?: string | undefined;
+}
+
+const { locale, currentTrack, currentLessonId } = Astro.props;
+const lessons = await getCatalog();
+---
+
+<nav id="site-nav" class="sidebar disclosure-panel" data-testid="nav-sidebar" aria-label={t(locale, 'nav.label')}>
+  <ul>
+    {
+      TRACKS.map((track) => {
+        const inTrack = lessons.filter((lesson) => lesson.track === track);
+        return (
+          <li class="sidebar-track">
+            <a
+              class="sidebar-track-link"
+              href={trackPath(locale, track)}
+              data-testid="track-link"
+              data-track={track}
+              aria-current={track === currentTrack ? 'page' : undefined}
+            >
+              {trackName(locale, track)}
+            </a>
+            {inTrack.length === 0 ? (
+              <p class="sidebar-empty">{t(locale, 'track.empty')}</p>
+            ) : (
+              <ul>
+                {inTrack.map((lesson) => (
+                  <li>
+                    <a
+                      class="sidebar-lesson-link"
+                      href={lessonPath(locale, lesson.locales[locale].slug)}
+                      data-testid="lesson-link"
+                      data-lesson-id={lesson.id}
+                      aria-current={lesson.id === currentLessonId ? 'page' : undefined}
+                    >
+                      <span>{lesson.locales[locale].title}</span>
+                      <ReadMark locale={locale} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

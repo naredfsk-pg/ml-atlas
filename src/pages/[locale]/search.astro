@@ -1,0 +1,57 @@
+---
+import { LOCALES, type Locale } from '../../contracts/core.ts';
+import { searchPath } from '../../i18n/paths.ts';
+import { t } from '../../i18n/ui.ts';
+import SidebarLayout from '../../layouts/SidebarLayout.astro';
+
+export const getStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+---
+
+<SidebarLayout
+  locale={locale}
+  title={t(locale, 'search.title')}
+  switchTo={{ th: searchPath('th'), en: searchPath('en') }}
+  carry="search-hash"
+>
+  <div class="content-column">
+    <h1>{t(locale, 'search.title')}</h1>
+    <noscript><p class="storage-warning">{t(locale, 'search.noscript')}</p></noscript>
+    <form class="search-form" role="search" method="get" action={searchPath(locale)}>
+      <label for="search">{t(locale, 'search.label')}</label>
+      <input
+        id="search"
+        type="search"
+        name="q"
+        data-testid="search-input"
+        autocomplete="off"
+        aria-describedby="search-hint"
+      />
+      <p id="search-hint" class="hint">{t(locale, 'search.hint')}</p>
+    </form>
+    <p class="search-count" role="status" data-search-count></p>
+    <ol class="search-results" data-testid="search-results" aria-label={t(locale, 'search.results')}></ol>
+    <div role="status">
+      <div class="search-empty" data-testid="search-empty" hidden>
+        <p data-search-empty-text></p>
+        <button type="button" class="button search-ask" data-open-chat>{t(locale, 'chat.open')}</button>
+      </div>
+    </div>
+    <p class="storage-warning" role="alert" data-search-error hidden>{t(locale, 'search.error')}</p>
+    <template data-search-result-template>
+      <li>
+        <a data-testid="search-result">
+          <span class="result-title" data-result-title></span>
+          <span class="result-match" data-testid="search-match"></span>
+          <span class="result-summary" data-result-summary></span>
+          <span class="result-heading" data-result-heading></span>
+        </a>
+      </li>
+    </template>
+  </div>
+</SidebarLayout>
+
+<script>
+  import '../../client/search-page.ts';
+</script>

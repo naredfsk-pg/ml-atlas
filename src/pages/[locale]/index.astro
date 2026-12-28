@@ -1,0 +1,87 @@
+---
+import LessonList from '../../components/LessonList.astro';
+import { LOCALES, TRACKS, type Locale } from '../../contracts/core.ts';
+import { homePath, lessonPath, searchPath, trackPath } from '../../i18n/paths.ts';
+import { t, trackDescription, trackName } from '../../i18n/ui.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCatalog } from '../../lessons/catalog.ts';
+import { nextInTrack } from '../../lessons/relations.ts';
+import type { LessonEntry } from '../../client/progress-ui.ts';
+
+export const getStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const lessons = await getCatalog();
+const entries: Record<string, LessonEntry> = Object.fromEntries(
+  lessons.map((lesson) => {
+    const doc = lesson.locales[locale];
+    const sections = Object.fromEntries(doc.headings.map((heading) => [heading.anchor, heading.text]));
+    const next = nextInTrack(lessons, lesson.id)?.id ?? null;
+    return [lesson.id, { url: lessonPath(locale, doc.slug), title: doc.title, next, sections }];
+  }),
+);
+---
+
+<BaseLayout locale={locale} switchTo={{ th: homePath('th'), en: homePath('en') }} carry="search-hash">
+  <main id="content" class="page" tabindex="-1">
+    <h1>{t(locale, 'app.name')}</h1>
+    <p class="lede">{t(locale, 'home.intro')}</p>
+    <form class="search-form" role="search" method="get" action={searchPath(locale)}>
+      <label for="home-search">{t(locale, 'home.searchLabel')}</label>
+      <div class="search-row">
+        <input id="home-search" type="search" name="q" data-testid="home-search-input" autocomplete="off" />
+        <button type="submit" class="button button--primary">{t(locale, 'home.searchSubmit')}</button>
+      </div>
+    </form>
+    <div class="continue-slot" data-continue></div>
+    <script type="application/json" is:inline data-lessons set:html={JSON.stringify(entries).replaceAll('<', '\\u003c')}></script>
+    <script is:inline>
+      // Holds room for the links the page script adds, so that showing them moves nothing. It repeats the
+      // choice made by resumePlan() in progress/storage.ts, which a script running before paint cannot import.
+      try {
+        const saved = JSON.parse(localStorage.getItem('ml-atlas:progress'));
+        if (saved) {
+          const lessons = JSON.parse(document.querySelector('[data-lessons]').textContent);
+          let target = saved.lastLessonId;
+          while (target && saved.readLessonIds.includes(target)) target = lessons[target]?.next;
+          const others = (saved.recent ?? []).filter(({ lessonId }) => lessonId !== target && lessons[lessonId]);
+          const slot = document.querySelector('[data-continue]');
+          slot.style.setProperty('--resume', lessons[target] ? 1 : 0);
+          slot.style.setProperty('--recent-rows', others.length);
+        }
+      } catch (error) {
+        console.warn('[ml-atlas] cannot size the resume links', error);
+      }
+    </script>
+    <template data-resume-template>
+      <a class="continue" data-testid="continue-reading">
+        <span data-resume-label data-continued={t(locale, 'home.continue')} data-next={t(locale, 'home.next')}></span>
+        <strong data-resume-place></strong>
+      </a>
+    </template>
+    <template data-recent-template>
+      <p class="recent-title">{t(locale, 'home.recent')}</p>
+      <ul class="recent"></ul>
+    </template>
+    <h2>{t(locale, 'home.tracks')}</h2>
+    <ol class="route">
+      {
+        TRACKS.map((track) => (
+          <li>
+            <h3>
+              <a href={trackPath(locale, track)} data-testid="track-link" data-track={track}>
+                {trackName(locale, track)}
+              </a>
+            </h3>
+            <p class="route-description">{trackDescription(locale, track)}</p>
+            <LessonList locale={locale} track={track} />
+          </li>
+        ))
+      }
+    </ol>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../../client/progress-ui.ts';
+</script>

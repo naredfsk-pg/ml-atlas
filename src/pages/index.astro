@@ -1,0 +1,28 @@
+---
+import { t } from '../i18n/ui.ts';
+---
+
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t('th', 'root.title')}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        let target = '/th/';
+        try {
+          if (localStorage.getItem('ml-atlas:locale') === 'en') target = '/en/';
+        } catch (error) {
+          console.warn('[ml-atlas] cannot read the saved language', error);
+        }
+        location.replace(target);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/th/" /></noscript>
+  </head>
+  <body>
+    <p><a href="/th/">{t('th', 'lang.th')}</a> <a href="/en/" lang="en">{t('th', 'lang.en')}</a></p>
+  </body>
+</html>

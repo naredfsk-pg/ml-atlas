@@ -1,0 +1,37 @@
+---
+import type { Locale } from '../contracts/core.ts';
+import { lessonPath } from '../i18n/paths.ts';
+import { t } from '../i18n/ui.ts';
+import type { Lesson } from '../lessons/catalog.ts';
+import type { RelationGroups, RelationLink } from '../lessons/relations.ts';
+
+interface Props {
+  locale: Locale;
+  kind: keyof RelationGroups<Lesson>;
+  links: RelationLink<Lesson>[];
+}
+
+const { locale, kind, links } = Astro.props;
+---
+
+{
+  links.length > 0 && (
+    <section class="relations" data-testid={`relations-${kind}`} aria-labelledby={`relations-${kind}-title`}>
+      <h2 id={`relations-${kind}-title`}>{t(locale, `relations.${kind}`)}</h2>
+      <ul>
+        {links.map(({ lesson, reason }) => (
+          <li>
+            <a
+              href={lessonPath(locale, lesson.locales[locale].slug)}
+              data-testid="relation-link"
+              data-lesson-id={lesson.id}
+            >
+              {lesson.locales[locale].title}
+            </a>
+            <p>{reason}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

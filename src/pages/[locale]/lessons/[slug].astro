@@ -1,0 +1,81 @@
+---
+import 'katex/dist/katex.min.css';
+import '../../../styles/widgets.css';
+import { render } from 'astro:content';
+import RelationGroup from '../../../components/RelationGroup.astro';
+import Toc from '../../../components/Toc.astro';
+import { LOCALES, type Locale } from '../../../contracts/core.ts';
+import { homePath, lessonPath, trackPath } from '../../../i18n/paths.ts';
+import { t, trackName } from '../../../i18n/ui.ts';
+import SidebarLayout from '../../../layouts/SidebarLayout.astro';
+import { getCatalog, type Lesson } from '../../../lessons/catalog.ts';
+import { nextInTrack, relationGroups } from '../../../lessons/relations.ts';
+
+export async function getStaticPaths() {
+  const lessons = await getCatalog();
+  return LOCALES.flatMap((locale) =>
+    lessons.map((lesson) => ({ params: { locale, slug: lesson.locales[locale].slug }, props: { lesson } })),
+  );
+}
+
+const locale = Astro.params.locale as Locale;
+const { lesson } = Astro.props as { lesson: Lesson };
+const doc = lesson.locales[locale];
+const { Content } = await render(doc.entry);
+const groups = relationGroups(lesson.id, locale, await getCatalog());
+const next = nextInTrack(await getCatalog(), lesson.id)?.locales[locale];
+---
+
+<SidebarLayout
+  locale={locale}
+  title={doc.title}
+  description={doc.summary}
+  switchTo={{ th: lessonPath('th', lesson.locales.th.slug), en: lessonPath('en', lesson.locales.en.slug) }}
+  carry="hash"
+  currentLessonId={lesson.id}
+  hasToc={doc.headings.length > 0}
+>
+  {doc.headings.length > 0 && <Toc slot="toc" locale={locale} headings={doc.headings} />}
+  <article class="content-column" data-progress-lesson={lesson.id}>
+    <nav class="breadcrumb" aria-label={t(locale, 'nav.breadcrumb')}>
+      <a href={trackPath(locale, lesson.track)}>{trackName(locale, lesson.track)}</a>
+      <span aria-hidden="true">/</span>
+      <span>{t(locale, 'lesson.position', { order: lesson.order })}</span>
+    </nav>
+    <h1 data-testid="lesson-title">{doc.title}</h1>
+    <p class="lede">{doc.summary}</p>
+    <div role="status">
+      <p class="storage-warning" data-testid="storage-warning" hidden>{t(locale, 'lesson.storageWarning')}</p>
+    </div>
+    <RelationGroup locale={locale} kind="prerequisite" links={groups.prerequisite} />
+    <div class="prose">
+      <Content />
+    </div>
+    <button type="button" class="button mark-read" data-testid="mark-read" aria-pressed="false">
+      <span class="check-box" aria-hidden="true"></span>
+      {t(locale, 'lesson.markRead')}
+    </button>
+    {
+      next ? (
+        <p class="next-lesson" data-testid="next-lesson">
+          <a href={lessonPath(locale, next.slug)}>
+            <span>{t(locale, 'lesson.next')}</span>
+            <strong>{next.title}</strong>
+          </a>
+        </p>
+      ) : (
+        <p class="track-end" data-testid="track-end">
+          {t(locale, 'lesson.trackEnd', { track: trackName(locale, lesson.track) })}{' '}
+          <a href={homePath(locale)}>{t(locale, 'notFound.home')}</a>
+        </p>
+      )
+    }
+    <RelationGroup locale={locale} kind="unlocks" links={groups.unlocks} />
+    <RelationGroup locale={locale} kind="application" links={groups.application} />
+    <RelationGroup locale={locale} kind="related" links={groups.related} />
+  </article>
+</SidebarLayout>
+
+<script>
+  import '../../../visualizations/mount.ts';
+</script>

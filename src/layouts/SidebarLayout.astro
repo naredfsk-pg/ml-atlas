@@ -1,0 +1,27 @@
+---
+import BaseLayout, { type Props as BaseProps } from './BaseLayout.astro';
+import NavSidebar from '../components/NavSidebar.astro';
+import type { Track } from '../contracts/core.ts';
+
+interface Props extends Omit<BaseProps, 'hasSidebar'> {
+  currentTrack?: Track;
+  currentLessonId?: string;
+  hasToc?: boolean;
+}
+
+const { currentTrack, currentLessonId, hasToc = false, ...base } = Astro.props;
+---
+
+<BaseLayout {...base} hasSidebar>
+  <div class:list={['shell', { 'shell--toc': hasToc }]}>
+    <NavSidebar locale={base.locale} currentTrack={currentTrack} currentLessonId={currentLessonId} />
+    <slot name="toc" />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../client/progress-ui.ts';
+</script>
