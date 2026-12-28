@@ -1,0 +1,69 @@
+---
+import { LOCALES, type Locale } from '../contracts/core.ts';
+import { homePath, searchPath } from '../i18n/paths.ts';
+import { t } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+  switchTo: Record<Locale, string>;
+  carry: 'none' | 'hash' | 'search-hash';
+  hasSidebar: boolean;
+}
+
+const { locale, switchTo, carry, hasSidebar } = Astro.props;
+---
+
+<header class="site-header">
+  {
+    hasSidebar && (
+      <button
+        type="button"
+        class="button nav-toggle"
+        data-testid="nav-toggle"
+        data-disclosure
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        <span class="menu-icon" aria-hidden="true" />
+        <span class="nav-toggle-label">{t(locale, 'nav.toggle')}</span>
+      </button>
+    )
+  }
+  <a class="brand" href={homePath(locale)}>{t(locale, 'app.name')}</a>
+  <div class="header-actions">
+    <a
+      class="header-link"
+      href={searchPath(locale)}
+      aria-current={Astro.url.pathname === searchPath(locale) ? 'page' : undefined}
+    >
+      <svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17l4 4M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14z" /></svg>
+      <span class="header-label">{t(locale, 'nav.search')}</span>
+    </a>
+    <button type="button" class="button chat-open" data-testid="chat-open" aria-haspopup="dialog" aria-expanded="false" data-load-failed={t(locale, 'chat.loadFailed')}>
+      <svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z" /></svg>
+      <span class="header-label">{t(locale, 'chat.open')}</span>
+    </button>
+    <div class="lang-switch" data-testid="lang-switch" role="group" aria-label={t(locale, 'lang.label')} data-carry={carry}>
+      {
+        LOCALES.map((option) => (
+          <a
+            href={switchTo[option]}
+            lang={option}
+            hreflang={option}
+            aria-current={option === locale ? 'true' : undefined}
+            data-testid={`lang-switch-${option}`}
+            data-lang={option}
+            data-base={switchTo[option]}
+          >
+            {t(locale, `lang.${option}`)}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../client/disclosure.ts';
+  import '../client/language-switch.ts';
+</script>

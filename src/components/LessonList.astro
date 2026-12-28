@@ -1,0 +1,39 @@
+---
+import type { Locale, Track } from '../contracts/core.ts';
+import { lessonPath } from '../i18n/paths.ts';
+import { t } from '../i18n/ui.ts';
+import { getCatalog } from '../lessons/catalog.ts';
+import ReadMark from './ReadMark.astro';
+
+interface Props {
+  locale: Locale;
+  track: Track;
+}
+
+const { locale, track } = Astro.props;
+const lessons = (await getCatalog()).filter((lesson) => lesson.track === track);
+---
+
+{
+  lessons.length === 0 ? (
+    <p class="track-empty" data-testid="track-empty">
+      {t(locale, 'track.empty')}
+    </p>
+  ) : (
+    <ol class="lesson-list">
+      {lessons.map((lesson) => (
+        <li>
+          <a
+            href={lessonPath(locale, lesson.locales[locale].slug)}
+            data-testid="lesson-link"
+            data-lesson-id={lesson.id}
+          >
+            <span data-lesson-title>{lesson.locales[locale].title}</span>
+            <ReadMark locale={locale} />
+          </a>
+          <p>{lesson.locales[locale].summary}</p>
+        </li>
+      ))}
+    </ol>
+  )
+}

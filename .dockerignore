@@ -1,0 +1,24 @@
+# Secrets must never enter the build context.
+.env
+.env.*
+**/.env
+**/.env.*
+
+.git
+.agent-team
+node_modules
+dist
+dist-chat
+.astro
+.cache
+.DS_Store
+
+# Not needed to build or run.
+tests
+test-results
+playwright-report
+playwright.config.ts
+docs
+requirements
+**/*.test.ts
+server/**/fixtures

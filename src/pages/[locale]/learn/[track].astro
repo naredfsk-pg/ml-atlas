@@ -1,0 +1,41 @@
+---
+import LessonList from '../../../components/LessonList.astro';
+import { LOCALES, TRACKS, type Locale, type Track } from '../../../contracts/core.ts';
+import { trackPath } from '../../../i18n/paths.ts';
+import { t, trackDescription, trackName } from '../../../i18n/ui.ts';
+import SidebarLayout from '../../../layouts/SidebarLayout.astro';
+import { getCatalog } from '../../../lessons/catalog.ts';
+
+export const getStaticPaths = () =>
+  LOCALES.flatMap((locale) => TRACKS.map((track) => ({ params: { locale, track } })));
+
+const locale = Astro.params.locale as Locale;
+const track = Astro.params.track as Track;
+const lessons = await getCatalog();
+// An empty track is a dead end without a way to a track that has something to read.
+const elsewhere = lessons.some((lesson) => lesson.track === track) ? undefined : lessons[0]?.track;
+---
+
+<SidebarLayout
+  locale={locale}
+  title={trackName(locale, track)}
+  description={trackDescription(locale, track)}
+  switchTo={{ th: trackPath('th', track), en: trackPath('en', track) }}
+  carry="search-hash"
+  currentTrack={track}
+>
+  <div class="content-column">
+    <h1>{trackName(locale, track)}</h1>
+    <p class="lede">{trackDescription(locale, track)}</p>
+    <LessonList locale={locale} track={track} />
+    {
+      elsewhere && (
+        <p>
+          <a class="track-elsewhere" href={trackPath(locale, elsewhere)} data-testid="track-link" data-track={elsewhere}>
+            {t(locale, 'track.elsewhere', { track: trackName(locale, elsewhere) })}
+          </a>
+        </p>
+      )
+    }
+  </div>
+</SidebarLayout>

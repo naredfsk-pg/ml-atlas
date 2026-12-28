@@ -1,0 +1,42 @@
+---
+import type { Locale } from '../contracts/core.ts';
+import { t } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+  headings: { depth: number; anchor: string; text: string }[];
+}
+
+const { locale, headings } = Astro.props;
+---
+
+<aside class="toc">
+  <button
+    type="button"
+    class="button toc-toggle"
+    data-testid="toc-toggle"
+    data-disclosure
+    aria-expanded="false"
+    aria-controls="toc-panel"
+  >
+    <span class="chevron" aria-hidden="true"></span>
+    <span>{t(locale, 'lesson.toc')}</span>
+    <span class="toc-current" data-toc-current></span>
+  </button>
+  <nav id="toc-panel" class="disclosure-panel" data-testid="toc" aria-labelledby="toc-title">
+    <p id="toc-title" class="toc-title">{t(locale, 'lesson.toc')}</p>
+    <ol>
+      {
+        headings.map((heading) => (
+          <li class:list={[{ 'toc-sub': heading.depth === 3 }]}>
+            <a href={`#${heading.anchor}`}>{heading.text}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</aside>
+
+<script>
+  import '../client/toc.ts';
+</script>

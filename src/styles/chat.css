@@ -1,0 +1,419 @@
+/* Chat panel: beside the text on wide screens, full screen on phones. */
+
+:root {
+  --chat-width: clamp(20rem, 23vw, 26rem);
+}
+
+/* Beside the text, the page gives up the panel's width instead of sliding under it. */
+body:has(.chat-panel[open]:not(:modal)) .shell {
+  max-width: none;
+  padding-right: var(--chat-width);
+}
+
+body:has(.chat-panel[open]:not(:modal)) .page {
+  max-width: calc(var(--column) + var(--chat-width));
+  padding-right: calc(var(--space-3) + var(--chat-width));
+}
+
+body:has(.chat-panel[open]:not(:modal)) .sidebar[data-open] {
+  right: var(--chat-width);
+}
+
+/*
+ * Three columns and the panel would leave the text too narrow, so while the panel is open the contents
+ * become the pinned toggle that smaller screens have (global.css).
+ */
+@media (min-width: 76rem) and (max-width: 89.99rem) {
+  body:has(.chat-panel[open]:not(:modal)) .shell--toc {
+    --toc-pinned: var(--toc-bar);
+    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .shell--toc > .toc {
+    z-index: 8;
+    grid-column: 2;
+    align-self: start;
+    max-height: none;
+    overflow: visible;
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .shell--toc > main {
+    padding-top: calc(var(--toc-bar) + var(--space-5));
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .toc-toggle {
+    display: inline-flex;
+    justify-content: flex-start;
+    width: 100%;
+    border-color: transparent;
+    white-space: nowrap;
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .toc-title {
+    display: none;
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .toc nav {
+    margin-top: var(--space-2);
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .toc .disclosure-panel:not([data-open]) {
+    display: none;
+  }
+
+  body:has(.chat-panel[open]:not(:modal)) .toc .disclosure-panel[data-open] {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--header-offset) - var(--toc-bar) - var(--space-3));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--control-border);
+    background: var(--paper);
+  }
+}
+
+.chat-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 20;
+  width: var(--chat-width);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  border: 0;
+  border-left: 1px solid var(--control-border);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Beside the text the header stays usable, so its button can close the panel again. */
+.chat-panel:not(:modal) {
+  top: var(--header-offset);
+  height: calc(100dvh - var(--header-offset));
+}
+
+/* It scrolls as a whole only when the viewport is too short for its parts, so Send stays reachable. */
+.chat-panel[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-panel::backdrop {
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+/* The same condition as FULL_SCREEN in usePanelDialog.ts. */
+@media (max-width: 47.99rem), (max-height: 30rem) {
+  .chat-panel {
+    width: 100%;
+    border-left: 0;
+  }
+}
+
+.chat-panel p {
+  margin: 0;
+}
+
+.chat-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  background: var(--paper);
+}
+
+.chat-header h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+/* The narrowest side panel holds the title and both buttons on one line. */
+.chat-header .button {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+.chat-status,
+.chat-notice,
+.chat-chip-detail,
+.chat-state {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.chat-status:not(.visually-hidden) {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--control-border);
+  background: var(--wash);
+  color: var(--ink);
+  font-size: var(--text-ui);
+}
+
+.chat-external,
+.chat-error,
+.chat-load-error {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  color: var(--warning);
+  font-size: var(--text-small);
+}
+
+.chat-load-error {
+  margin: var(--space-2) var(--space-3);
+}
+
+.chat-log {
+  flex: 1 0 8rem;
+  margin: 0;
+  padding: var(--space-2) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--rule);
+  list-style: none;
+}
+
+.chat-message {
+  padding: var(--space-2) var(--space-1);
+}
+
+.chat-message[data-role='user'] {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-3);
+  background: var(--wash);
+}
+
+.chat-author {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.chat-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-no-sources,
+.chat-sources {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--rule);
+  font-size: var(--text-small);
+}
+
+.chat-sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-sources a {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  line-height: 1.5;
+}
+
+.chat-new-tab {
+  color: var(--ink-soft);
+}
+
+.chat-cleared {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.chat-answer {
+  overflow-wrap: anywhere;
+}
+
+.chat-answer > * + *,
+.chat-answer li > * + * {
+  margin-top: var(--space-2);
+}
+
+.chat-answer :is(h3, h4, h5, h6) {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-ui);
+}
+
+.chat-answer :is(ul, ol) {
+  margin-block: var(--space-2) 0;
+  padding-left: var(--space-4);
+}
+
+.chat-answer blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--rule);
+}
+
+.chat-answer pre {
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: var(--text-small);
+}
+
+.chat-answer .scroll-box {
+  margin-block: var(--space-2);
+}
+
+/* Columns keep a readable width and the box around the table scrolls, rather than squeezing them. */
+.chat-answer table {
+  width: max-content;
+  border-collapse: collapse;
+}
+
+.chat-answer :is(th, td) {
+  max-width: 12rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule);
+  overflow-wrap: break-word;
+}
+
+.chat-answer .katex {
+  font-size: 1.05em;
+}
+
+.chat-answer .katex-display {
+  overflow: auto hidden;
+  margin-block: var(--space-2) 0;
+  padding-block: var(--space-1);
+}
+
+.chat-context {
+  flex: none;
+  max-height: min(12rem, 32dvh);
+  overflow-y: auto;
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.chat-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.chat-chip > span {
+  min-width: 0;
+}
+
+.chat-chip-detail {
+  display: block;
+}
+
+.chat-remove {
+  flex: none;
+  border-color: transparent;
+  font-size: var(--text-h3);
+}
+
+.chat-form label {
+  display: block;
+  font-weight: 600;
+}
+
+.chat-form textarea {
+  display: block;
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: inherit;
+  color: inherit;
+  resize: none;
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* The hint shares the buttons' row, so it costs the conversation no height of its own. */
+.chat-form .hint {
+  min-width: 0;
+  margin-right: auto;
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+/* A touch keyboard has no Shift+Enter to explain. */
+@media (pointer: coarse) {
+  .chat-form .hint {
+    display: none;
+  }
+}
+
+/* A short screen: the question box and its buttons sit side by side. */
+@media (max-height: 34rem) {
+  .chat-log {
+    flex-basis: 5rem;
+  }
+
+  .chat-external {
+    padding: 0 var(--space-2);
+    line-height: 1.35;
+  }
+
+  /* Gives up height before Send is pushed off the screen. */
+  .chat-context {
+    flex: 0 1 auto;
+    min-height: 2.75rem;
+    max-height: 3.5rem;
+  }
+
+  .chat-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-2);
+  }
+
+  .chat-context > p,
+  .chat-form label,
+  .chat-form .hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chat-actions {
+    margin-top: 0;
+  }
+}

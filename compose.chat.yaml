@@ -1,0 +1,37 @@
+# Chat mode: docker compose -f compose.yaml -f compose.chat.yaml up --build -d
+# Only "web" publishes a host port. "web" does not depend on "chat", so lessons stay up without it.
+services:
+  web:
+    build:
+      args:
+        NGINX_CONF: nginx.chat.conf
+
+  chat:
+    build:
+      context: .
+      target: chat
+    environment:
+      # Names without a value are passed only if set, so the service can tell unset from empty and
+      # decide itself whether the OMNIROUTE_* fallback applies.
+      - CHAT_BASE_URL
+      - CHAT_MODEL
+      - CHAT_API_KEY
+      - OMNIROUTE_API_URL
+      - OMNIROUTE_MODEL_NAME
+      - OMNIROUTE_API_KEY
+      - CHAT_FIRST_TOKEN_TIMEOUT_MS=${CHAT_FIRST_TOKEN_TIMEOUT_MS:-30000}
+      - CHAT_IDLE_TIMEOUT_MS=${CHAT_IDLE_TIMEOUT_MS:-30000}
+      - ML_ATLAS_BIND=${ML_ATLAS_BIND:-127.0.0.1}
+    # Lets a model running on the host be reached on Linux too.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  mock-model:
+    build:
+      context: .
+      target: mock-model
+    profiles: [mock]
+    environment:
+      MOCK_MODE: "${MOCK_MODE:-success}"
+    restart: unless-stopped
